@@ -6,19 +6,59 @@ import { useEffect, useState } from "react";
 const movidetail = () => {
   const router = useRouter();
   const [movieDetail, setMovieDetail] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const getDetailData = async () => {
-    const res = await axios.get(
-      `https://api.imdbapi.dev/titles/${router.query.id}`,
-    );
-    setMovieDetail(res.data);
-    console.log(res.data);
+    try {
+      setLoading(true);
+      const res = await axios.get(
+        `https://api.imdbapi.dev/titles/${router.query.id}`,
+      );
+      setMovieDetail(res.data);
+      setError(null);
+      console.log(res.data);
+    } catch (err: any) {
+      setError(err.message || "Gagal memuat data");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
+
   useEffect(() => {
     if (router.query.id) {
       getDetailData();
     }
   }, [router.query.id]);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex h-screen justify-center items-center">
+        <p className="text-white text-xl">Loading...</p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !movieDetail) {
+    return (
+      <div className="flex h-screen justify-center items-center">
+        <div className="text-center">
+          <p className="text-red-500 text-xl mb-4">
+            Error: {error || "Film tidak ditemukan"}
+          </p>
+          <button
+            onClick={() => router.back()}
+            className="bg-blue-600 text-white px-4 py-2 rounded"
+          >
+            Kembali
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className=" flex h-screen justify-center items-center">
